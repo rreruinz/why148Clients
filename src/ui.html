@@ -1,0 +1,45 @@
+<!doctype html><meta charset="utf-8"><style>
+:root{--a:#2b4bff}*{box-sizing:border-box;margin:0;font-family:Poppins,'Segoe UI',sans-serif}
+body{height:100vh;display:flex;background:#111720;color:#dfe5f0;font-size:16px;overflow:hidden;user-select:none}
+svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+aside{width:270px;background:#151c27;border-right:1px solid #222b39;display:flex;flex-direction:column;padding:28px 18px 0}
+.logo{font-size:24px;font-weight:800;text-align:center;color:#6d8fe8;margin-bottom:28px}.logo b{color:#2f7bff}
+small{color:#7d889b;font-size:12px;margin:22px 10px 8px}
+button{background:none;border:0;color:inherit;font-size:16px;cursor:pointer}button:focus-visible{outline:2px solid #fff}
+nav button{display:flex;gap:12px;align-items:center;width:100%;padding:11px 14px;border-radius:8px}
+nav button:hover{background:#1e2735}nav button.on{background:var(--a);color:#fff}
+.me{margin:auto -18px 0;border-top:1px solid #222b39;padding:18px;display:flex;gap:12px;align-items:center}
+#pfp{width:46px;height:46px;border-radius:10px;background:#2a3445 center/cover;flex:none}
+#tag{display:block;color:#7d889b;font-size:13px}
+main{flex:1;padding:30px}h1{font-size:26px;margin-bottom:26px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.card{border-radius:12px;overflow:hidden;background:#1e252f;border:1px solid #2a3340;padding:0}
+.card div{height:170px;display:grid;place-items:center}.card div svg{width:64px;height:64px;stroke-width:1.4}
+.card u{display:block;text-decoration:none;padding:13px;background:var(--a);color:#fff}
+p{color:#9aa5b8;margin-top:18px}label{display:flex;gap:14px;align-items:center}
+</style>
+<aside><div class="logo">WHY148 <b>CLIENT</b></div><nav id="nav"></nav>
+<div class="me"><div id="pfp"></div><div><div id="name">Connecting...</div><span id="tag">Discord</span></div></div></aside>
+<main><h1 id="title"></h1><div id="body"></div><p id="msg" role="status"></p></main>
+<script>
+const $=id=>document.getElementById(id);
+const icons=/*ICONS*/;
+const icon=n=>icons[n.toLowerCase()];
+const item=n=>`<button data-p="${n}">${icon(n)}${n}</button>`;
+$('nav').innerHTML=item('Home')+'<small>Applications</small>'+item('Roblox')+item('Discord')+'<small>Settings</small>'+item('Preferences');
+const card=n=>`<button class="card" onclick="send('${n.toLowerCase()}')"><div>${icon(n)}</div><u>Open ${n}</u></button>`;
+const grid=(...n)=>`<div class="grid">${n.map(card).join('')}</div>`;
+const pages={Home:grid('Roblox','Discord'),Roblox:grid('Roblox'),Discord:grid('Discord'),
+Preferences:'<label>Accent color <input type="color" id="color"></label>'};
+const send=m=>window.ipc.postMessage(m);
+const say=t=>$('msg').textContent=t;
+const accent=c=>document.documentElement.style.setProperty('--a',c);
+function show(p){$('title').textContent=p;$('body').innerHTML=pages[p];say('');
+ document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.p===p));
+ if(p==='Preferences'){const i=$('color');i.value=localStorage.accent||'#2b4bff';i.oninput=()=>{accent(i.value);localStorage.accent=i.value}}}
+function setUser(u){$('name').textContent=u.error||u.name;$('tag').textContent=u.error?'Discord':'@'+u.username;
+ $('pfp').style.backgroundImage=u.avatar?`url("${u.avatar}")`:'';if(u.error)send('user')}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>show(b.dataset.p));
+if(localStorage.accent)accent(localStorage.accent);
+show('Home');send('user');
+</script>
