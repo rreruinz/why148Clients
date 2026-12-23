@@ -1,0 +1,23 @@
+name: Build Why148 Client
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  # Paste your Discord Application ID between the quotes
+  DISCORD_CLIENT_ID: ""
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the exe
+        run: cargo build --release
+      - name: Publish the release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: Why148 Client build ${{ github.run_number }}
+          files: target/release/why148-client.exe
